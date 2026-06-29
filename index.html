@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 40px 20px;
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #3a3a3a;
+      color: #111;
+    }
+
+    .game-container {
+      max-width: 520px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      padding: 28px 32px 24px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+
+    .instruction {
+      margin: 0 0 18px;
+      font-size: 1rem;
+    }
+
+    #guessInput {
+      display: block;
+      width: 100%;
+      max-width: 280px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      border: 1px solid #111;
+      font-size: 1rem;
+    }
+
+    .button-row {
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: 1px solid #111;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background-color: #1a73e8;
+    }
+
+    button:hover {
+      background-color: #1558b0;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #d0d0d0;
+      margin: 0 0 16px;
+    }
+
+    #attemptText,
+    #resultText {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    #resultText:empty {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>Guess Game</h1>
+    <p class="instruction">Guess a number between 1 - 20, you have 5 chances.</p>
+
+    <input type="text" id="guessInput" value="">
+
+    <div class="button-row">
+      <button type="button" id="restartButton" onclick="restartGame()">Restart</button>
+      <button type="button" id="guessButton" onclick="makeGuess()" style="display: none;">Guess!</button>
+    </div>
+
+    <hr class="divider">
+
+    <p id="attemptText">Attempt 0/5</p>
+    <p id="resultText"></p>
+  </div>
+
+  <script>
+    const MAX_ATTEMPTS = 5;
+    let targetValue = 0;
+    let attemptCount = 0;
+
+    function isNumeric(value) {
+      return value !== "" && !isNaN(value) && !isNaN(parseFloat(value));
+    }
+
+    function showRestartButton() {
+      document.getElementById("restartButton").style.display = "inline-block";
+      document.getElementById("guessButton").style.display = "none";
+    }
+
+    function showGuessButton() {
+      document.getElementById("restartButton").style.display = "none";
+      document.getElementById("guessButton").style.display = "inline-block";
+    }
+
+    function updateAttemptText() {
+      document.getElementById("attemptText").textContent = "Attempt " + attemptCount + "/5";
+    }
+
+    function restartGame() {
+      targetValue = Math.floor(Math.random() * 20) + 1;
+      attemptCount = 0;
+      document.getElementById("guessInput").value = "";
+      document.getElementById("resultText").textContent = "";
+      updateAttemptText();
+      showGuessButton();
+      document.getElementById("guessInput").focus();
+    }
+
+    function makeGuess() {
+      const guessInput = document.getElementById("guessInput");
+      const resultText = document.getElementById("resultText");
+      const inputValue = guessInput.value.trim();
+
+      if (inputValue === "" || !isNumeric(inputValue)) {
+        return;
+      }
+
+      const guessNumber = Number(inputValue);
+      attemptCount += 1;
+      updateAttemptText();
+
+      if (guessNumber > targetValue) {
+        resultText.textContent = guessNumber + " is too high";
+      } else if (guessNumber < targetValue) {
+        resultText.textContent = guessNumber + " is too low";
+      } else {
+        resultText.textContent = "You WIN";
+        showRestartButton();
+        return;
+      }
+
+      if (attemptCount >= MAX_ATTEMPTS) {
+        resultText.textContent = "You LOSE";
+        showRestartButton();
+        return;
+      }
+
+      guessInput.value = "0";
+      guessInput.focus();
+    }
+
+    window.onload = function () {
+      showRestartButton();
+      updateAttemptText();
+      document.getElementById("guessInput").value = "";
+      document.getElementById("resultText").textContent = "";
+    };
+  </script>
+</body>
+</html>
